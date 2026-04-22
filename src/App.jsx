@@ -16,30 +16,27 @@ function App() {
         estado: "",
         idUsuario: ""
     });
-    const createTask = async () => {
+    const createTask = async () => { //Metodo Post de Tasks
         await fetch(API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(form)
         });
 
-        // recargar datos
         window.location.reload();
     };
     const [editingTask, setEditingTask] = useState(null);
     const startEdit = (task) => {
         setEditingTask(task);
     };
-
-    const deleteTask = async (id) => {
+    const deleteTask = async (id) => { //Metodo Delete de Tasks
         await fetch(`${API_URL}/${id}`, {
             method: "DELETE"
         });
 
-        // recargar lista
         setTasks(tasks.filter(t => t.id !== id));
     };
-    const updateTask = async () => {
+    const updateTask = async () => { //Metodo Put de Tasks
         await fetch(`${API_URL}/${editingTask.id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -49,7 +46,7 @@ function App() {
         setEditingTask(null);
         window.location.reload();
     };
-    const createUser = async () => {
+    const createUser = async () => { //Metodo Post de Users (no pedido por el trabajo evaluativo)
         if (!nuevoNombre) return;
 
         await fetch(`https://localhost:7000/api/Users?nombre=${encodeURIComponent(nuevoNombre)}`, {
@@ -58,22 +55,21 @@ function App() {
 
         setNuevoNombre("");
 
-        // recargar usuarios
         fetchUsers();
     };
-    const fetchUsers = () => {
+    const fetchUsers = () => { //Metodo Get de Users (no pedido por el trabajo evaluativo)
         fetch("https://localhost:7000/api/Users")
             .then(res => res.json())
             .then(data => setUsers(data));
     };
-    const deleteUser = async (id) => {
+    const deleteUser = async (id) => { //Metodo Delete de Users (no pedido por el trabajo evaluativo)
         await fetch(`https://localhost:7000/api/Users?id=${id}`, {
             method: "DELETE"
         });
 
         fetchUsers();
     };
-    useEffect(() => {
+    useEffect(() => { //Metodo Get de Users (no pedido por el trabajo evaluativo)
         fetchUsers();
     }, []);
     useEffect(() => {
@@ -92,9 +88,8 @@ function App() {
     
     const tareasPaginadas = tasks.slice(indiceInicio, indiceFinal);
     const totalPaginas = Math.ceil(tasks.length / tareasPorPagina);
-    //Paginacion
 
-    //Consumir API tasks
+    //Metodo get de Tasks mas filtro
     useEffect(() => {
         let url = "https://localhost:7000/api/Tasks";
 
@@ -106,7 +101,6 @@ function App() {
             .then(res => res.json())
             .then(data => setTasks(data));
     }, [status]);
-    //Consumir API tasks
 
   return (
     <>
@@ -114,7 +108,6 @@ function App() {
         <h1>Tareas</h1>
         
         <div>
-
                   <table border="1" cellPadding="8">
                       <thead>
                           <tr>
@@ -183,10 +176,15 @@ function App() {
                       onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
                   />
 
-                  <input
-                      placeholder="Estado"
+                  <select
+                      value={form.estado}
                       onChange={(e) => setForm({ ...form, estado: e.target.value })}
-                  />
+                  >
+                      <option value="">Seleccionar estado</option>
+                      <option value="pendiente">Pendiente</option>
+                      <option value="en progreso">En progreso</option>
+                      <option value="completada">Completada</option>
+                  </select>
 
                   <button onClick={createTask}>Crear</button>
                 
@@ -237,7 +235,7 @@ function App() {
                               <th>Rellenar</th>
                           </tr>
                       </thead>
-
+                      
                       <tbody>
                           {users.map((u) => (
                               <tr key={u.id}>
