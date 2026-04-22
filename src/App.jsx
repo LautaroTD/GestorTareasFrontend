@@ -204,6 +204,17 @@ function App() {
                               }
                           />
 
+                          <select
+                              value={editingTask.estado}
+                              onChange={(e) =>
+                                  setEditingTask({ ...editingTask, estado: e.target.value })
+                              }
+                          >
+                              <option value="pendiente">Pendiente</option>
+                              <option value="en progreso">En progreso</option>
+                              <option value="completada">Completada</option>
+                          </select>
+
                           <button onClick={updateTask}>Guardar</button>
                       </div>
                   )}
